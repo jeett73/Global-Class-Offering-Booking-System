@@ -1,0 +1,139 @@
+openapi: 3.0.3
+info:
+  title: Global Class Offering Booking API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service is healthy
+  /api/teacher/offerings:
+    post:
+      summary: Create an offering
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [courseId, teacherId, title]
+              properties:
+                courseId:
+                  type: string
+                  format: uuid
+                teacherId:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                timezone:
+                  type: string
+                  example: Asia/Kolkata
+                capacity:
+                  type: integer
+                  example: 30
+      responses:
+        "201":
+          description: Offering created
+  /api/teacher/offerings/{offeringId}/sessions:
+    post:
+      summary: Add a session to an offering using teacher-local time
+      parameters:
+        - name: offeringId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [teacherId, localStart, localEnd]
+              properties:
+                teacherId:
+                  type: string
+                  format: uuid
+                localStart:
+                  type: string
+                  example: "2026-06-06T18:00:00"
+                localEnd:
+                  type: string
+                  example: "2026-06-06T19:00:00"
+                timezone:
+                  type: string
+                  example: Asia/Kolkata
+      responses:
+        "201":
+          description: Session created
+  /api/teacher/{teacherId}/offerings:
+    get:
+      summary: Get teacher offerings and sessions
+      parameters:
+        - name: teacherId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Offerings returned
+  /api/parent/offerings:
+    get:
+      summary: Get available offerings in parent local timezone
+      parameters:
+        - name: parentId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: timezone
+          in: query
+          schema:
+            type: string
+            example: America/Los_Angeles
+      responses:
+        "200":
+          description: Available offerings returned
+  /api/parent/bookings:
+    post:
+      summary: Book an entire offering
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [parentId, offeringId]
+              properties:
+                parentId:
+                  type: string
+                  format: uuid
+                offeringId:
+                  type: string
+                  format: uuid
+      responses:
+        "201":
+          description: Booking created
+        "409":
+          description: Duplicate, capacity, or time conflict
+  /api/parent/{parentId}/bookings:
+    get:
+      summary: Get parent booked offerings
+      parameters:
+        - name: parentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Bookings returned
